@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +9,11 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
- 
+
+interface ValidationErrors {
+  email?: string;
+  password?: string;
+}
 
 const LoginForm: React.FC = () => {
   const { login } = useAuth();
@@ -18,17 +22,48 @@ const LoginForm: React.FC = () => {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
 
-  // Removed test user creation for production readiness
+  const validateEmail = (email: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+  const errors = useMemo((): ValidationErrors => {
+    const errs: ValidationErrors = {};
+
+    if (touched.email && !validateEmail(email)) {
+      errs.email = "Please enter a valid email address";
+    }
+
+    if (touched.password && password.length === 0) {
+      errs.password = "Password is required";
+    }
+
+    return errs;
+  }, [email, password, touched]);
+
+  const isFormValid = useMemo(() => {
+    return validateEmail(email) && password.length > 0;
+  }, [email, password]);
+
+  const handleBlur = (field: string) => {
+    setTouched(prev => ({ ...prev, [field]: true }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setTouched({ email: true, password: true });
+
+    if (!isFormValid) {
+      return;
+    }
+
     setIsLoading(true);
     setErrorMsg("");
-    
+
     try {
       const success = await login(email, password);
-      
+
       if (success) {
         toast.success("Login successful!");
         navigate("/dashboard");
@@ -66,8 +101,12 @@ const LoginForm: React.FC = () => {
               placeholder="Enter your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
+              onBlur={() => handleBlur("email")}
+              className={errors.email ? "border-destructive" : ""}
             />
+            {errors.email && (
+              <p className="text-sm text-destructive">{errors.email}</p>
+            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
@@ -77,11 +116,15 @@ const LoginForm: React.FC = () => {
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
+              onBlur={() => handleBlur("password")}
+              className={errors.password ? "border-destructive" : ""}
             />
+            {errors.password && (
+              <p className="text-sm text-destructive">{errors.password}</p>
+            )}
           </div>
-          
-          <Button type="submit" className="w-full" disabled={isLoading}>
+
+          <Button type="submit" className="w-full" disabled={isLoading || !isFormValid}>
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -91,8 +134,6 @@ const LoginForm: React.FC = () => {
               "Sign In"
             )}
           </Button>
-          
-          {/* Test user creation button removed */}
         </form>
       </CardContent>
     </Card>

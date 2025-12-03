@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,6 +16,12 @@ interface PasswordRequirements {
   hasLowerCase: boolean;
   hasNumber: boolean;
   hasSpecialChar: boolean;
+}
+
+interface ValidationErrors {
+  name?: string;
+  email?: string;
+  confirmPassword?: string;
 }
 
 const Setup = () => {
@@ -44,6 +50,11 @@ const Setup = () => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+
+  const validateEmail = (email: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
 
   const getPasswordRequirements = (password: string): PasswordRequirements => {
     return {
@@ -58,6 +69,37 @@ const Setup = () => {
   const requirements = getPasswordRequirements(formData.password);
   const allRequirementsMet = Object.values(requirements).every(req => req);
 
+  const errors = useMemo((): ValidationErrors => {
+    const errs: ValidationErrors = {};
+
+    if (touched.name && formData.name.length < 2) {
+      errs.name = "Name must be at least 2 characters";
+    }
+
+    if (touched.email && !validateEmail(formData.email)) {
+      errs.email = "Please enter a valid email address";
+    }
+
+    if (touched.confirmPassword && formData.password !== formData.confirmPassword) {
+      errs.confirmPassword = "Passwords do not match";
+    }
+
+    return errs;
+  }, [formData, touched]);
+
+  const isFormValid = useMemo(() => {
+    return (
+      formData.name.length >= 2 &&
+      validateEmail(formData.email) &&
+      allRequirementsMet &&
+      formData.password === formData.confirmPassword
+    );
+  }, [formData, allRequirementsMet]);
+
+  const handleBlur = (field: string) => {
+    setTouched(prev => ({ ...prev, [field]: true }));
+  };
+
   const RequirementItem = ({ met, text }: { met: boolean; text: string }) => (
     <div className="flex items-center gap-2 text-sm">
       {met ? (
@@ -65,32 +107,16 @@ const Setup = () => {
       ) : (
         <XCircle className="h-4 w-4 text-gray-400" />
       )}
-      <span className={met ? "text-green-600" : "text-gray-500"}>{text}</span>
+      <span className={met ? "text-green-600 dark:text-green-400" : "text-gray-500"}>{text}</span>
     </div>
   );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setTouched({ name: true, email: true, confirmPassword: true });
 
-    // Validation
-    if (!formData.name || !formData.email || !formData.password) {
-      setError("All fields are required");
-      return;
-    }
-
-    if (!formData.email.includes("@")) {
-      setError("Please enter a valid email address");
-      return;
-    }
-
-    if (!allRequirementsMet) {
-      setError("Password does not meet security requirements");
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
+    if (!isFormValid) {
       return;
     }
 
@@ -161,9 +187,13 @@ const Setup = () => {
                 placeholder="John Doe"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onBlur={() => handleBlur("name")}
                 disabled={isSubmitting}
-                required
+                className={errors.name ? "border-destructive" : ""}
               />
+              {errors.name && (
+                <p className="text-sm text-destructive">{errors.name}</p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -174,12 +204,17 @@ const Setup = () => {
                 placeholder="admin@example.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                onBlur={() => handleBlur("email")}
                 disabled={isSubmitting}
-                required
+                className={errors.email ? "border-destructive" : ""}
               />
-              <p className="text-sm text-muted-foreground">
-                This will be used as your login username
-              </p>
+              {errors.email ? (
+                <p className="text-sm text-destructive">{errors.email}</p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  This will be used as your login username
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -191,7 +226,6 @@ const Setup = () => {
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 disabled={isSubmitting}
-                required
               />
             </div>
 
@@ -231,9 +265,13 @@ const Setup = () => {
                 placeholder="Re-enter your password"
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                onBlur={() => handleBlur("confirmPassword")}
                 disabled={isSubmitting}
-                required
+                className={errors.confirmPassword ? "border-destructive" : ""}
               />
+              {errors.confirmPassword && (
+                <p className="text-sm text-destructive">{errors.confirmPassword}</p>
+              )}
             </div>
 
             <Alert className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
@@ -248,7 +286,7 @@ const Setup = () => {
             <Button
               type="submit"
               className="w-full"
-              disabled={isSubmitting || !allRequirementsMet}
+              disabled={isSubmitting || !isFormValid}
               size="lg"
             >
               {isSubmitting ? "Setting up..." : "Complete Setup"}

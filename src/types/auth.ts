@@ -9,6 +9,14 @@ export interface User {
   requirePasswordChange?: boolean;
 }
 
+export interface AddUserData {
+  name: string;
+  username: string;
+  email: string;
+  password: string;
+  role: UserRole;
+}
+
 export interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
@@ -21,6 +29,7 @@ export interface AuthContextType {
   clearPasswordChangeRequired: () => void;
   // User management functions (admin only)
   getUsersList: () => Promise<User[]>;
+  addUser: (userData: AddUserData) => Promise<boolean>;
   updateUserRole: (userId: string, role: UserRole) => Promise<boolean>;
   deleteUser: (userId: string) => Promise<boolean>;
 }

@@ -1,6 +1,6 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { AuthContextType, User, UserRole } from "@/types/auth";
+import { AuthContextType, User, UserRole, AddUserData } from "@/types/auth";
 import { authService } from "@/services/authService";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -123,6 +123,18 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     }
   };
 
+  const addUser = async (userData: AddUserData): Promise<boolean> => {
+    try {
+      await api.post('/users', userData);
+      toast.success("User created successfully");
+      return true;
+    } catch (error: any) {
+      console.error("Failed to create user:", error);
+      toast.error(error.response?.data?.message || error.message || "Failed to create user");
+      return false;
+    }
+  };
+
   const updateUserRole = async (userId: string, role: UserRole): Promise<boolean> => {
     try {
       await api.put(`/users/${userId}`, { role });
@@ -160,6 +172,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         clearError,
         clearPasswordChangeRequired,
         getUsersList,
+        addUser,
         updateUserRole,
         deleteUser
       }}

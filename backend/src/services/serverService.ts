@@ -40,7 +40,7 @@ export const serverService = {
         where: { userId },
         orderBy: { createdAt: 'desc' }
       });
-      
+
       return servers.map((server: any) => ({
         id: server.id,
         name: server.name,
@@ -64,9 +64,9 @@ export const serverService = {
       const server = await prisma.proxmoxServer.findFirst({
         where: { id, userId }
       });
-      
+
       if (!server) return null;
-      
+
       return {
         id: server.id,
         name: server.name,
@@ -90,9 +90,9 @@ export const serverService = {
       const server = await prisma.proxmoxServer.findFirst({
         where: { host, port, userId }
       });
-      
+
       if (!server) return null;
-      
+
       return {
         id: server.id,
         name: server.name,
@@ -125,7 +125,7 @@ export const serverService = {
           userId: serverData.userId
         }
       });
-      
+
       return {
         id: server.id,
         name: server.name,
@@ -157,7 +157,7 @@ export const serverService = {
           isActive: updates.isActive
         }
       });
-      
+
       return {
         id: server.id,
         name: server.name,
