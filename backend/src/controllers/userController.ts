@@ -21,14 +21,19 @@ export const userController = {
   createUser: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const userData: CreateUserInput = req.body;
 
-    // Check if user already exists
+    // Check if user already exists by email
     const existingUser = await userService.findByEmail(userData.email);
     if (existingUser) {
       throw new AppError('User with this email already exists', 400);
     }
 
-    // Generate username from email if not provided
-    const username = userData.email.split('@')[0];
+    // Check if username already exists
+    const existingUsername = await userService.findByUsername(userData.username);
+    if (existingUsername) {
+      throw new AppError('User with this username already exists', 400);
+    }
+
+    const username = userData.username;
 
     // Hash password
     const passwordHash = await bcrypt.hash(userData.password, 12);

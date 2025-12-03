@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 import { CheckCircle2, XCircle, Key, Copy, CheckCheck } from "lucide-react";
+import { api } from "@/lib/api";
 
 interface PasswordRequirements {
   minLength: boolean;
@@ -92,18 +93,7 @@ export const ResetPasswordDialog = ({ open, onOpenChange, user, onSuccess }: Res
     try {
       setIsSubmitting(true);
 
-      const response = await fetch(`http://localhost:3002/api/users/${user.id}/reset-password`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("auth_token")}`
-        },
-        body: JSON.stringify({ newPassword })
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to reset password");
-      }
+      await api.post(`/users/${user.id}/reset-password`, { newPassword });
 
       setShowSuccess(true);
       toast.success("Password reset successfully");

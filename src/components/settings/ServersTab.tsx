@@ -285,20 +285,26 @@ const ServersTab: React.FC = () => {
                           <Label htmlFor="name">Server Name</Label>
                           <Input
                             id="name"
-                            placeholder="Server Name"
+                            placeholder="My Proxmox Server"
+                            className={errors.name ? 'border-destructive' : ''}
                             {...register('name')}
                           />
                           {errors.name && (
-                            <p className="text-sm text-red-500">
+                            <p className="text-sm text-destructive">
                               {errors.name.message}
                             </p>
                           )}
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="host">Host/IP Address</Label>
-                          <Input id="host" {...register('host')} />
+                          <Input
+                            id="host"
+                            placeholder="192.168.1.100"
+                            className={errors.host ? 'border-destructive' : ''}
+                            {...register('host')}
+                          />
                           {errors.host && (
-                            <p className="text-sm text-red-500">
+                            <p className="text-sm text-destructive">
                               {errors.host.message}
                             </p>
                           )}
@@ -309,10 +315,11 @@ const ServersTab: React.FC = () => {
                             id="port"
                             type="number"
                             placeholder="8006"
+                            className={errors.port ? 'border-destructive' : ''}
                             {...register('port', { valueAsNumber: true })}
                           />
                           {errors.port && (
-                            <p className="text-sm text-red-500">
+                            <p className="text-sm text-destructive">
                               {errors.port.message}
                             </p>
                           )}
@@ -322,14 +329,16 @@ const ServersTab: React.FC = () => {
                           <Input
                             id="tokenId"
                             placeholder="root@pam!my-token"
+                            className={errors.tokenId ? 'border-destructive' : ''}
                             {...register('tokenId')}
                           />
-                          <p className="text-xs text-muted-foreground">
-                            Format: user@realm!token-name
-                          </p>
-                          {errors.tokenId && (
-                            <p className="text-sm text-red-500">
+                          {errors.tokenId ? (
+                            <p className="text-sm text-destructive">
                               {errors.tokenId.message}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-muted-foreground">
+                              Format: user@realm!token-name
                             </p>
                           )}
                         </div>
@@ -339,14 +348,16 @@ const ServersTab: React.FC = () => {
                             id="tokenSecret"
                             type="password"
                             placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                            className={errors.tokenSecret ? 'border-destructive' : ''}
                             {...register('tokenSecret')}
                           />
-                          <p className="text-xs text-muted-foreground">
-                            The secret value from token creation
-                          </p>
-                          {errors.tokenSecret && (
-                            <p className="text-sm text-red-500">
+                          {errors.tokenSecret ? (
+                            <p className="text-sm text-destructive">
                               {errors.tokenSecret.message}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-muted-foreground">
+                              The secret value from token creation
                             </p>
                           )}
                         </div>
@@ -407,7 +418,16 @@ const ServersTab: React.FC = () => {
                           <X className="mr-2 h-4 w-4" />
                           Cancel
                         </Button>
-                        <Button type="submit" disabled={isSubmitting}>
+                        <Button
+                          type="submit"
+                          disabled={
+                            isSubmitting ||
+                            !watchedValues.name ||
+                            !watchedValues.host ||
+                            !watchedValues.tokenId ||
+                            !watchedValues.tokenSecret
+                          }
+                        >
                           {isSubmitting ? (
                             <>
                               <Loader2 className="mr-2 h-4 w-4 animate-spin" />

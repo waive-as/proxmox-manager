@@ -62,6 +62,29 @@ export const userService = {
     }
   },
 
+  findByUsername: async (username: string): Promise<User | undefined> => {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { username }
+      });
+      return user ? {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        name: user.name,
+        role: user.role.toLowerCase(), // Convert to lowercase for API
+        passwordHash: user.password,
+        isActive: user.isActive,
+        lastLoginAt: user.lastLoginAt,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt
+      } : undefined;
+    } catch (error) {
+      console.error('Error finding user by username:', error);
+      return undefined;
+    }
+  },
+
   create: async (userData: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User> => {
     try {
       const user = await prisma.user.create({
