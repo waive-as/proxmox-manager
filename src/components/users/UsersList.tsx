@@ -79,7 +79,7 @@ const UsersList: React.FC = () => {
     switch (role) {
       case "admin":
         return "bg-red-500 hover:bg-red-600";
-      case "power":
+      case "user":
         return "bg-amber-500 hover:bg-amber-600";
       case "readonly":
         return "bg-green-500 hover:bg-green-600";

@@ -13,7 +13,7 @@ export const serverController = {
     }
 
     const servers = await serverService.getServersByUserId(userId);
-    
+
     res.json({
       success: true,
       data: servers.map(server => ({
@@ -31,13 +31,13 @@ export const serverController = {
   getServerById: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const { id } = req.params;
     const userId = req.user?.userId;
-    
+
     if (!userId) {
       throw new AppError('User not authenticated', 401);
     }
 
     const server = await serverService.getServerById(id, userId);
-    
+
     if (!server) {
       throw new AppError('Server not found', 404);
     }
@@ -59,7 +59,7 @@ export const serverController = {
   createServer: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const { name, host, port, tokenId, tokenSecret, description } = req.body;
     const userId = req.user?.userId;
-    
+
     if (!userId) {
       throw new AppError('User not authenticated', 401);
     }
@@ -99,7 +99,7 @@ export const serverController = {
     const { id } = req.params;
     const { name, host, port, tokenId, tokenSecret, description, isActive } = req.body;
     const userId = req.user?.userId;
-    
+
     if (!userId) {
       throw new AppError('User not authenticated', 401);
     }
@@ -145,7 +145,7 @@ export const serverController = {
   deleteServer: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const { id } = req.params;
     const userId = req.user?.userId;
-    
+
     if (!userId) {
       throw new AppError('User not authenticated', 401);
     }
@@ -166,7 +166,7 @@ export const serverController = {
   testConnection: asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
     const { id } = req.params;
     const userId = req.user?.userId;
-    
+
     if (!userId) {
       throw new AppError('User not authenticated', 401);
     }
@@ -180,7 +180,7 @@ export const serverController = {
       // Create Proxmox client and test connection
       const proxmoxClient = new ProxmoxClient(server.host, server.port, server.tokenId, server.tokenSecret);
       await proxmoxClient.authenticateWithToken();
-      
+
       // Test by getting nodes
       await proxmoxClient.getNodes();
 
@@ -194,7 +194,7 @@ export const serverController = {
       });
     } catch (error: any) {
       console.error('Connection test failed:', error);
-      
+
       res.json({
         success: true,
         message: 'Connection test completed',

@@ -26,13 +26,12 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onToggle }) => {
   const { config } = useWhiteLabel();
 
   const isAdmin = user?.role === "admin";
-  const isPowerUser = user?.role === "power" || isAdmin;
 
   const navItems = [
-    { name: "Dashboard", icon: Home, path: "/dashboard", allowedRoles: ["admin", "power", "readonly"] },
-    { name: "Virtual Machines", icon: Server, path: "/virtual-machines", allowedRoles: ["admin", "power", "readonly"] },
-    { name: "Storage", icon: HardDrive, path: "/storage", allowedRoles: ["admin", "power", "readonly"] },
-    { name: "Monitoring", icon: Activity, path: "/monitoring", allowedRoles: ["admin", "power", "readonly"] },
+    { name: "Dashboard", icon: Home, path: "/dashboard", allowedRoles: ["admin", "user", "readonly"] },
+    { name: "Virtual Machines", icon: Server, path: "/virtual-machines", allowedRoles: ["admin", "user", "readonly"] },
+    { name: "Storage", icon: HardDrive, path: "/storage", allowedRoles: ["admin", "user", "readonly"] },
+    { name: "Monitoring", icon: Activity, path: "/monitoring", allowedRoles: ["admin", "user", "readonly"] },
     { name: "Users", icon: Users, path: "/users", allowedRoles: ["admin"] },
     { name: "Settings", icon: Settings, path: "/settings", allowedRoles: ["admin"] },
   ];

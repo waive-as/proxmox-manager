@@ -64,8 +64,8 @@ const EditUserDialog: React.FC<EditUserDialogProps> = ({
                   <Label htmlFor="edit-readonly">Read-only</Label>
                 </div>
                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="power" id="edit-power" />
-                  <Label htmlFor="edit-power">Power User</Label>
+                  <RadioGroupItem value="user" id="edit-user" />
+                  <Label htmlFor="edit-user">User</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <RadioGroupItem value="admin" id="edit-admin" />

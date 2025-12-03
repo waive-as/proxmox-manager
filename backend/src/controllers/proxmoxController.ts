@@ -53,7 +53,7 @@ export const proxmoxController = {
       // Create Proxmox client and authenticate
       const client = createProxmoxClient(server.host, server.port, server.tokenId, server.tokenSecret);
       await client.authenticateWithToken();
-      
+
       // Get all nodes first
       const nodes = await client.getNodes();
       const allVMs = [];
